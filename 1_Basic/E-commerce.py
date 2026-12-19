@@ -69,3 +69,56 @@ def get_product(product_id : str):
         )
 
     return products[product_id]
+
+# Create Post route
+@app.post("/add-to-cart")
+def add_to_cart(data : CartItem):
+
+    # ! Error 1 : Product not found
+    if data.product_id not in products:
+        raise HTTPException(
+            status_code = 404,
+            detail = f"Products with id {data.product_id} does not exits"
+        )
+
+    # ! Error 2 : Quantity < 0
+    if data.quantity <= 0 :
+        raise HTTPException(
+            status_code = 400,
+            detail = "Quantity must be greater then Zero"
+        )
+
+    # ! Error 3: Customer name Empty
+    if data.customer_name.strip() == " ":
+        raise HTTPException(
+            status_code = 400,
+            detail = "Customer name can't be empty"
+        )
+
+    # ! Error 4: quantity > stock
+    if data.quantity > products[data.product_id]["stock"]:
+        raise HTTPException(
+            status_code = 400,
+            detail = "Not enough stock available"
+        )
+
+    try:
+        # UPDATE STOCK :(STOCK = STOCK - QUANTITY)
+
+        products[data.product_id]["stock"] -= data.quantity
+
+        #! Add product to cart
+        cart.append({
+            "customer_name" : data.customer_name,
+            "Product_id" : data.product_id,
+            "product" : products[data.product_id]["name"],
+            "Quantity ": data.quantity,
+            "Price" : products[data.product_id]["price"]
+        })
+             
+
+    except Exception as e:
+        raise HTTPException(
+            status_code = 500,
+            detail = "Something went wrong our side {str(e)}"
+        ) 
