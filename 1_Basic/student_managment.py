@@ -113,3 +113,69 @@ def add_students(data : student):
         "students" : students[data.student_id]
     }
 
+# ! PUT : UPDATE STUDENT DETAILS
+@app.put("/students/{student_id}")
+def update_student(student_id : str, data: student_update):
+
+    #! Error 1: Student not found
+    if student_id not in students:
+        raise HTTPException(
+            status_code = 404,
+            detail = "Student not found"
+        )
+
+    #! Empty Student name
+    if data.name.strip() == "":
+        raise HTTPException (
+            status_code = 400,
+            detail = "Student name cannot Empty"
+        )
+
+    #! Error 3: Age less Then 18
+    if data.age < 18:
+        raise HTTPException(
+            status_code = 400,
+            detail = "Student age must be greater then 18"
+        )
+
+    #! Error 4 : Invalid mark
+    if data.marks < 0 and data.marks > 100:
+        raise HTTPException(
+            status_code = 400,
+            detail = "Mark must be greater then 0 and 100"
+        )
+
+    #! Update Student details
+    students[student_id] = {
+        "name" : data.name.strip(),
+        "age" : data.age,
+        "course" : data.course,
+        "marks" : data.marks,
+    }
+
+    return {
+        "status" : "success",
+        "message" : "Student update successfully",
+        "student" : students[student_id]
+    }
+
+#! DELETE : Remove Students
+
+@app.delete("students/{student_id}")
+def delete_student(student_id : str):
+
+    #! Error 1 : Student not found 
+    if student_id not in students:
+        raise HTTPException(
+            status_code = 404,
+            detail = "Student not found"
+        )
+
+    #! DELETE STUDENT 
+    deleted_student = students.pop(student_id)
+
+    return {
+        "status" : "success",
+        "message" : "Student deleted successfully",
+        "deleted_student" : deleted_student
+    }
