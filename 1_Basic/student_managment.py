@@ -65,3 +65,51 @@ def get_student(student_id : str):
         "status" : "success",
         "student" : students[student_id]
     }
+
+# !Post : Add new student
+@app.post("/students")
+def add_students(data : student):
+
+    # ! Error 1 : Duplicate Student Id
+    if data.student_id in students:
+        raise HTTPException(
+            status_code = 400,
+            detail = "Student Id already exits"
+        )
+
+    #! Error 2: Empty student name
+    if data.name.strip() == "":
+        raise HTTPException (
+            status_code = 400,
+            detail = "Student name cannot empty"
+        )
+
+    #! Error 3: Age less then 18
+    if data.age < 18:
+        raise HTTPException(
+            status_code = 400,
+            detail = "Student Age must be at least 18"
+        )
+
+    # ! Error 4: Mark greater then 100
+    if data.marks > 100:
+        raise HTTPException(
+            status_code = 400,
+            detail = "Marks cannot be greater then 100"
+        )
+
+
+    # ! Add Student to DataBase
+    students[data.student_id] = {
+        "name" : data.name.strip(),
+        "age" : data.age,
+        "course" : data.course,
+        "marks" : data.marks
+    }
+
+    return {
+        "status" : "success",
+        "message" : "student added successfully",
+        "students" : students[data.student_id]
+    }
+
